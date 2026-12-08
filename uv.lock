@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -1535,9 +1535,15 @@ wheels = [
 
 [[package]]
 name = "nekt-sdk"
-version = "0.8.18"
+version = "0.9.0"
 source = { editable = "." }
 dependencies = [
+    { name = "requests" },
+    { name = "tenacity" },
+]
+
+[package.optional-dependencies]
+all = [
     { name = "backoff" },
     { name = "delta-spark" },
     { name = "deltalake" },
@@ -1548,41 +1554,70 @@ dependencies = [
     { name = "pyarrow" },
     { name = "pyiceberg", extra = ["rest-sigv4", "s3fs"] },
     { name = "pyspark" },
-    { name = "requests" },
     { name = "sqlglot" },
-    { name = "tenacity" },
 ]
-
-[package.optional-dependencies]
 dev = [
+    { name = "backoff" },
+    { name = "delta-spark" },
+    { name = "deltalake" },
+    { name = "gcsfs" },
+    { name = "google-cloud-bigquery" },
+    { name = "great-expectations", extra = ["spark"] },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pyiceberg", extra = ["rest-sigv4", "s3fs"] },
     { name = "pyright" },
+    { name = "pyspark" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "sqlglot" },
+]
+python = [
+    { name = "backoff" },
+    { name = "deltalake" },
+    { name = "gcsfs" },
+    { name = "google-cloud-bigquery" },
+    { name = "great-expectations" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pyiceberg", extra = ["rest-sigv4", "s3fs"] },
+]
+spark = [
+    { name = "delta-spark" },
+    { name = "great-expectations", extra = ["spark"] },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pyspark" },
+    { name = "sqlglot" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "backoff", specifier = ">=2.2.0" },
-    { name = "delta-spark", specifier = "==3.3.2" },
-    { name = "deltalake", specifier = ">=0.24.0" },
-    { name = "gcsfs", specifier = ">=2023.1.0" },
-    { name = "google-cloud-bigquery", specifier = ">=3.27.0" },
-    { name = "great-expectations", specifier = ">=1.5.2" },
-    { name = "great-expectations", extras = ["spark"], specifier = ">=1.5.2" },
-    { name = "pandas", specifier = ">=2.2.0" },
-    { name = "pyarrow", specifier = ">=17.0.0" },
-    { name = "pyiceberg", extras = ["s3fs", "rest-sigv4"], specifier = ">=0.11.0" },
+    { name = "backoff", marker = "extra == 'python'", specifier = ">=2.2.0" },
+    { name = "delta-spark", marker = "extra == 'spark'", specifier = "==3.3.2" },
+    { name = "deltalake", marker = "extra == 'python'", specifier = ">=0.24.0" },
+    { name = "gcsfs", marker = "extra == 'python'", specifier = ">=2023.1.0" },
+    { name = "google-cloud-bigquery", marker = "extra == 'python'", specifier = ">=3.27.0" },
+    { name = "great-expectations", marker = "extra == 'python'", specifier = ">=1.5.2" },
+    { name = "great-expectations", extras = ["spark"], marker = "extra == 'spark'", specifier = ">=1.5.2" },
+    { name = "nekt-sdk", extras = ["all"], marker = "extra == 'dev'" },
+    { name = "nekt-sdk", extras = ["python", "spark"], marker = "extra == 'all'" },
+    { name = "pandas", marker = "extra == 'python'", specifier = ">=2.2.0" },
+    { name = "pandas", marker = "extra == 'spark'", specifier = ">=2.2.0" },
+    { name = "pyarrow", marker = "extra == 'python'", specifier = ">=17.0.0" },
+    { name = "pyarrow", marker = "extra == 'spark'", specifier = ">=17.0.0" },
+    { name = "pyiceberg", extras = ["s3fs", "rest-sigv4"], marker = "extra == 'python'", specifier = ">=0.11.0" },
     { name = "pyright", marker = "extra == 'dev'", specifier = ">=1.1.390" },
-    { name = "pyspark", specifier = "==3.5.6" },
+    { name = "pyspark", marker = "extra == 'spark'", specifier = "==3.5.6" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.2" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.2.0" },
     { name = "requests", specifier = ">=2.33.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.9.0" },
-    { name = "sqlglot", specifier = ">=26.0.0" },
+    { name = "sqlglot", marker = "extra == 'spark'", specifier = ">=26.0.0" },
     { name = "tenacity", specifier = ">=8.2.0" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["python", "spark", "all", "dev"]
 
 [[package]]
 name = "nodeenv"
