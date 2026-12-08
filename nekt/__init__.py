@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-__version__ = "0.8.18"
+__version__ = "0.9.0"
 
 _PUBLIC_ALL = [
     "Environment", "TokenType", "CloudProvider", "SaveMode",
@@ -77,6 +77,17 @@ class NektModule(module_types.ModuleType):
 
             raise MissingDependencyError(name, extras_group)
 
+    def _check_engine_dependency(self, engine: str) -> None:
+        """An engine's libraries are an extra: say which one to install when it is missing.
+
+        The base install is the API client only (what a connector uses), so selecting an engine
+        is where a missing extra is first noticed.
+        """
+        if engine == "spark":
+            self._check_dependency("pyspark", "spark")
+        elif engine == "python":
+            self._check_dependency("pyarrow", "python")
+
     def _ensure_not_locked(self, attr_name: str) -> None:
         """Raise ConfigurationLockedError if config is locked after first API call."""
         if self._nekt_locked:
@@ -122,8 +133,7 @@ class NektModule(module_types.ModuleType):
                     "engine must be 'spark' or 'python'"
                 )
             # Validate dependency for env-var-sourced engine
-            if env_engine == "spark":
-                self._check_dependency("pyspark", "spark")
+            self._check_engine_dependency(env_engine)
             object.__setattr__(self, "_nekt_engine", env_engine)
 
         # After env var resolution, engine must be set
@@ -675,8 +685,7 @@ class NektModule(module_types.ModuleType):
                 raise ConfigurationLockedError(
                     f"Cannot set engine to '{value}': the engine is already '{engine}' ({source})."
                 )
-            if value == "spark":
-                self._check_dependency("pyspark", "spark")
+            self._check_engine_dependency(value)
             object.__setattr__(self, "_nekt_engine", value)
         else:
             object.__setattr__(self, name, value)

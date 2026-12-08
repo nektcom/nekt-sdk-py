@@ -4,17 +4,25 @@ The Nekt SDK for Python provides a simple and powerful interface for data transf
 
 ## Installation
 
-Install the Nekt SDK using pip:
+Install the Nekt SDK with the engine you will use:
 
 ```bash
-pip install nekt-sdk
+pip install "nekt-sdk[spark]"    # Spark engine: PySpark and Delta Spark
+pip install "nekt-sdk[python]"   # Python engine: pandas and PyArrow, no JVM
+pip install "nekt-sdk[all]"      # both
 ```
+
+`pip install nekt-sdk` alone installs the API client only: calls to the Nekt API and file uploads
+to a volume, with no data libraries. Loading or saving a table without an engine's extra raises a
+`MissingDependencyError` that names the extra to install.
+
+> **Upgrading from 0.8:** `nekt-sdk` used to install every library for both engines. From 0.9 the
+> engines are extras. To keep what you had, install `nekt-sdk[all]`.
 
 ## Requirements
 
-- Python >= 3.9
-- Apache Spark 3.5.5
-- Delta Lake 3.3.0
+- Python >= 3.11
+- Spark engine: Apache Spark 3.5 (PySpark 3.5.6) and Delta Lake 3.3 (delta-spark 3.3.2)
 
 ## Quick Start
 
