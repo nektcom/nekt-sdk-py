@@ -65,10 +65,15 @@ class SparkBigQueryProvider(DataProvider):
         import os
 
         try:
+            # Always read the table as it is now. The connector caches two things per table: its metadata
+            # (`cacheExpirationTimeInMinutes`) and, separately, the read session (`enableReadSessionCaching`,
+            # on by default). A cached session returns the rows of an earlier read, so a notebook that saves a
+            # table and reads it back in the same run would see stale rows and could write them back (NEKT-7555).
             reader = (
                 self._spark.read.format("bigquery")
                 .option("table", path)
                 .option("cacheExpirationTimeInMinutes", "0")
+                .option("enableReadSessionCaching", "false")
             )
 
             # Prefer SA key file for auth (long-lived, works in CI).
